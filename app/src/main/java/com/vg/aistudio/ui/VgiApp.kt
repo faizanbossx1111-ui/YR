@@ -95,13 +95,11 @@ fun VgiApp() {
             val output = buildString {
                 if (result.stdout.isNotBlank()) append(result.stdout.trim())
                 if (result.stderr.isNotBlank()) {
-                    if (isNotEmpty()) append("
-")
+                    if (isNotEmpty()) append("\n")
                     append("STDERR: ${result.stderr.trim()}")
                 }
                 if (!result.errorMessage.isNullOrBlank()) {
-                    if (isNotEmpty()) append("
-")
+                    if (isNotEmpty()) append("\n")
                     append("ERR: ${result.errorMessage}")
                 }
             }
@@ -220,9 +218,7 @@ fun VgiApp() {
                             termuxReady = av.canRunCommands
                             messages = messages + ChatMessage(
                                 id = UUID.randomUUID().toString(),
-                                text = "Termux: ${av.message}
-Rooted: $isRooted
-GitHub: ${githubUsername ?: "Not connected"}",
+                                text = "Termux: ${av.message}\nRooted: $isRooted\nGitHub: ${githubUsername ?: "Not connected"}",
                                 isFromUser = false,
                                 timestampMillis = System.currentTimeMillis()
                             )
@@ -250,9 +246,7 @@ GitHub: ${githubUsername ?: "Not connected"}",
                     },
                     onSendOutputToAi = { entry ->
                         activeTab = StudioTab.CHAT
-                        val prompt = "Analyze this Termux output:
-Command: ${entry.command}
-${entry.output}"
+                        val prompt = "Analyze this Termux output:\nCommand: ${entry.command}\n${entry.output}"
                         messages = messages + ChatMessage(
                             id = UUID.randomUUID().toString(),
                             text = prompt,

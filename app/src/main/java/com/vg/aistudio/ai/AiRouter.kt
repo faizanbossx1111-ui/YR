@@ -53,7 +53,7 @@ class AiRouter(
         first as AiCallResult.Failure
         if (!first.networkError && first.statusCode != 429) return first
 
-        var lastFailure = first
+        var lastFailure: AiCallResult.Failure = first
         for (provider in AiProvider.entries.filter { it != primary }) {
             val key = apiKey(provider) ?: continue
             if (key.isBlank()) continue

@@ -50,7 +50,7 @@ class AgentForegroundService : Service() {
 
             if (action == ACTION_STOP) {
                 currentStatus.value = CANCELLED_STATUS
-                cancellationEvents.tryEmit(Unit)
+                mutableCancellationEvents.tryEmit(Unit)
                 stopForegroundAndSelf(startId)
                 START_NOT_STICKY
             } else {

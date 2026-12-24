@@ -305,7 +305,7 @@ class GitHubClient(private val secureStore: SecureStore) {
                 try {
                     val error = JSONObject(body)
                     error.optString("message").takeIf { it.isNotBlank() }?.let { message = it }
-                    documentationUrl = error.optNullableString("documentation_url")
+                    documentationUrl = error.optString("documentation_url").takeIf { it.isNotBlank() && it != "null" }
                 } catch (_: JSONException) {
                     // Use the safe status-based message for non-JSON or malformed error bodies.
                 }
