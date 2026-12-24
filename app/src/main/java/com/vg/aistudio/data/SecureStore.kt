@@ -18,7 +18,8 @@ class SecureStore(context: Context) {
     private val appContext = context.applicationContext
 
     @Volatile
-    private var preferences: SharedPreferences = createOrRecoverPreferences()
+    private var preferences: SharedPreferences =
+        appContext.getSharedPreferences(PREFERENCES_FILE + "_fast", Context.MODE_PRIVATE)
 
     private enum class Key(val storageKey: String) {
         GEMINI_API_KEY("geminiApiKey"),
