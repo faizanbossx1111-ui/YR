@@ -15,7 +15,9 @@ import com.vg.aistudio.data.*
 import com.vg.aistudio.service.AgentForegroundService
 import com.vg.aistudio.service.FloatingOverlayService
 import com.vg.aistudio.service.VoiceManager
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 private enum class StudioTab(val label: String) {
@@ -35,7 +37,7 @@ fun VgiApp() {
     val termuxBridge = remember { TermuxBridge(context, secureStore) }
     val rootHelper = remember { RootHelper(secureStore) }
     val githubClient = remember { GitHubClient(secureStore) }
-    val voiceManager = remember { VoiceManager(context, secureStore) }
+    val voiceManager = remember { runCatching { VoiceManager(context, secureStore) }.getOrNull() }
 
     var activeTab by remember { mutableStateOf(StudioTab.CHAT) }
     var messages by remember {
@@ -62,9 +64,9 @@ fun VgiApp() {
     var gitStatusMessage by remember { mutableStateOf("") }
     var settingsTick by remember { mutableIntStateOf(0) }
 
-    val voiceStatus by voiceManager.state.collectAsState()
-    val partialTranscript by voiceManager.partialTranscripts.collectAsState(initial = "")
-    val installedVoices by voiceManager.installedVoices.collectAsState()
+    val voiceStatus by (voiceManager?.state?.collectAsState() ?: remember { mutableStateOf(com.vg.aistudio.service.VoiceState.IDLE) })
+    val partialTranscript by (voiceManager?.partialTranscripts?.collectAsState(initial = "") ?: remember { mutableStateOf("") })
+    val installedVoices by (voiceManager?.installedVoices?.collectAsState() ?: remember { mutableStateOf(emptyList()) })
 
     val activeProvider = remember(settingsTick) { AiProvider.fromStorageValue(secureStore.getActiveProvider()) }
     val thinkingLevel = remember(settingsTick) { ThinkingLevel.fromStorageValue(secureStore.getThinkingLevel()) }
@@ -84,8 +86,14 @@ fun VgiApp() {
     }
 
     LaunchedEffect(Unit) {
-        isRooted = runCatching { rootHelper.isRooted() }.getOrDefault(false)
-        termuxReady = runCatching { termuxBridge.checkAvailability().canRunCommands }.getOrDefault(false)
+        withContext(Dispatchers.IO) {
+            val r = runCatching { rootHelper.isRooted() }.getOrDefault(false)
+            val t = runCatching { termuxBridge.checkAvailability().canRunCommands }.getOrDefault(false)
+            withContext(Dispatchers.Main) {
+                isRooted = r
+                termuxReady = t
+            }
+        }
         runCatching {
             if (secureStore.getKeepAlive()) AgentForegroundService.start(context, "VG AI Studio Ready")
         }
