@@ -1,6 +1,8 @@
 package com.vg.aistudio
 
+import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
@@ -8,44 +10,44 @@ import androidx.activity.compose.setContent
 import com.vg.aistudio.ui.VGAIStudioTheme
 import com.vg.aistudio.ui.VgiApp
 
-/** Entry point hosting the Jetpack Compose VG AI Studio interface. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Show exact crash stack trace on screen instead of closing
+        val logView = TextView(this).apply {
+            setBackgroundColor(Color.parseColor("#0B0E14"))
+            setTextColor(Color.parseColor("#00E5FF"))
+            textSize = 13f
+            setPadding(40, 80, 40, 80)
+            setTextIsSelectable(true)
+            text = "VG AI Studio starting...\n"
+        }
+        setContentView(ScrollView(this).apply { addView(logView) })
+
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
-            val trace = android.util.Log.getStackTraceString(throwable)
+            val trace = Log.getStackTraceString(throwable)
             runOnUiThread {
-                val tv = TextView(this).apply {
-                    text = "CRASH REPORT:\n\n$trace"
-                    textSize = 11f
-                    setPadding(32, 64, 32, 64)
-                    setTextIsSelectable(true)
-                }
-                setContentView(ScrollView(this).apply { addView(tv) })
-            }
-            if (thread.name != "main") {
-                defaultHandler?.uncaughtException(thread, throwable)
+                logView.setTextColor(Color.parseColor("#FF6B6B"))
+                logView.text = "CRASH REPORT (${thread.name}):\n\n$trace"
+                setContentView(ScrollView(this).apply { addView(logView) })
             }
         }
 
-        try {
-            setContent {
-                VGAIStudioTheme {
-                    VgiApp()
+        // Launch Compose UI after first frame so window never freezes on splash
+        window.decorView.post {
+            try {
+                logView.append("Launching Compose UI...\n")
+                setContent {
+                    VGAIStudioTheme {
+                        VgiApp()
+                    }
                 }
+            } catch (e: Throwable) {
+                logView.setTextColor(Color.parseColor("#FF6B6B"))
+                logView.text = "STARTUP ERROR:\n\n${Log.getStackTraceString(e)}"
+                setContentView(ScrollView(this).apply { addView(logView) })
             }
-        } catch (e: Throwable) {
-            val trace = android.util.Log.getStackTraceString(e)
-            val tv = TextView(this).apply {
-                text = "STARTUP ERROR:\n\n$trace"
-                textSize = 11f
-                setPadding(32, 64, 32, 64)
-                setTextIsSelectable(true)
-            }
-            setContentView(ScrollView(this).apply { addView(tv) })
         }
     }
 }
