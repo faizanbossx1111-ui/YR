@@ -37,7 +37,7 @@ fun VgiApp() {
     val termuxBridge = remember { TermuxBridge(context, secureStore) }
     val rootHelper = remember { RootHelper(secureStore) }
     val githubClient = remember { GitHubClient(secureStore) }
-    val voiceManager = remember { runCatching { VoiceManager(context, secureStore) }.getOrNull() }
+    val voiceManager: VoiceManager? = remember { null }
 
     var activeTab by remember { mutableStateOf(StudioTab.CHAT) }
     var messages by remember {
