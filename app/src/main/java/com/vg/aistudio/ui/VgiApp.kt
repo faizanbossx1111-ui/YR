@@ -64,7 +64,7 @@ fun VgiApp() {
     var gitStatusMessage by remember { mutableStateOf("") }
     var settingsTick by remember { mutableIntStateOf(0) }
 
-    val voiceStatus by (voiceManager?.state?.collectAsState() ?: remember { mutableStateOf(VoiceStatus() })
+    val voiceStatus by (voiceManager?.state?.collectAsState() ?: remember { mutableStateOf(com.vg.aistudio.service.VoiceStatus()) })
     val partialTranscript by (voiceManager?.partialTranscripts?.collectAsState(initial = "") ?: remember { mutableStateOf("") })
     val installedVoices by (voiceManager?.installedVoices?.collectAsState() ?: remember { mutableStateOf(emptyList()) })
 
