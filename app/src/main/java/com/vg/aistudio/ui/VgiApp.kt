@@ -64,7 +64,7 @@ fun VgiApp() {
     var gitStatusMessage by remember { mutableStateOf("") }
     var settingsTick by remember { mutableIntStateOf(0) }
 
-    val voiceStatus by (voiceManager?.state?.collectAsState() ?: remember { mutableStateOf(com.vg.aistudio.service.VoiceState.IDLE) })
+    val voiceStatus by (voiceManager?.state?.collectAsState() ?: remember { mutableStateOf(VoiceStatus() })
     val partialTranscript by (voiceManager?.partialTranscripts?.collectAsState(initial = "") ?: remember { mutableStateOf("") })
     val installedVoices by (voiceManager?.installedVoices?.collectAsState() ?: remember { mutableStateOf(emptyList()) })
 
@@ -132,7 +132,7 @@ fun VgiApp() {
     }
 
     DisposableEffect(Unit) {
-        onDispose { voiceManager.shutdown() }
+        onDispose { voiceManager?.shutdown() }
     }
 
     Scaffold(
@@ -179,7 +179,7 @@ fun VgiApp() {
                         scope.launch {
                             val reply = when (val res = aiRouter.generate(prompt, atts)) {
                                 is AiCallResult.Success -> {
-                                    if (secureStore.getAutoSpeak()) voiceManager.speak(res.data.text)
+                                    if (secureStore.getAutoSpeak()) voiceManager?.speak(res.data.text)
                                     res.data.text
                                 }
                                 is AiCallResult.Failure -> "Error: ${res.message}"
@@ -213,9 +213,9 @@ fun VgiApp() {
                         }
                     },
                     onDismissAnalysis = { latestAnalysis = null },
-                    onStartListening = { voiceManager.startListening() },
-                    onStopListening = { voiceManager.stopListening() },
-                    onSpeak = { voiceManager.speak(it) },
+                    onStartListening = { voiceManager?.startListening() },
+                    onStopListening = { voiceManager?.stopListening() },
+                    onSpeak = { voiceManager?.speak(it) },
                     onQuickSetupTermux = {
                         activeTab = StudioTab.TERMINAL
                         isTermuxRunning = true
@@ -355,8 +355,8 @@ fun VgiApp() {
                         }
                     },
                     onSettingsChanged = { settingsTick++ },
-                    onTestVoice = { voiceManager.testVoice() },
-                    onStopVoice = { voiceManager.speak("") },
+                    onTestVoice = { voiceManager?.testVoice() },
+                    onStopVoice = { voiceManager?.speak("") },
                     onToggleKeepAlive = { enabled ->
                         if (enabled) AgentForegroundService.start(context, "VG AI Studio Active")
                         else AgentForegroundService.stop(context)
