@@ -84,10 +84,14 @@ fun VgiApp() {
     }
 
     LaunchedEffect(Unit) {
-        isRooted = rootHelper.isRooted()
-        termuxReady = termuxBridge.checkAvailability().canRunCommands
-        if (secureStore.getKeepAlive()) AgentForegroundService.start(context, "VG AI Studio Ready")
-        if (secureStore.getOverlayEnabled()) FloatingOverlayService.start(context)
+        isRooted = runCatching { rootHelper.isRooted() }.getOrDefault(false)
+        termuxReady = runCatching { termuxBridge.checkAvailability().canRunCommands }.getOrDefault(false)
+        runCatching {
+            if (secureStore.getKeepAlive()) AgentForegroundService.start(context, "VG AI Studio Ready")
+        }
+        runCatching {
+            if (secureStore.getOverlayEnabled()) FloatingOverlayService.start(context)
+        }
     }
 
     LaunchedEffect(Unit) {

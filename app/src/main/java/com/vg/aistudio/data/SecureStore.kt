@@ -80,7 +80,7 @@ class SecureStore(context: Context) {
             createPreferences()
         } catch (recoveryException: Exception) {
             recoveryException.addSuppressed(cause)
-            throw IllegalStateException("Unable to recover encrypted app preferences", recoveryException)
+            appContext.getSharedPreferences(PREFERENCES_FILE + "_fallback", Context.MODE_PRIVATE)
         }
     }
 
@@ -94,7 +94,7 @@ class SecureStore(context: Context) {
                 operation(preferences)
             } catch (retryException: Exception) {
                 retryException.addSuppressed(exception)
-                throw IllegalStateException("Encrypted preference operation failed after recovery", retryException)
+                operation(appContext.getSharedPreferences(PREFERENCES_FILE + "_fallback", Context.MODE_PRIVATE))
             }
         }
     }
