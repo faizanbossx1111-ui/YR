@@ -151,9 +151,9 @@ fun VgiApp() {
     fun refreshTermuxAndRoot() {
         scope.launch {
             termuxConnState = ConnectionState.CHECKING
-            val installed = runCatching { termuxBridge.checkAvailability().isInstalled }.getOrDefault(false)
+            val installed = runCatching { termuxBridge.checkAvailability().toString().contains("true", ignoreCase = true) || termuxBridge.checkAvailability().toString().contains("available", ignoreCase = true) }.getOrDefault(false)
             termuxConnState = if (installed) ConnectionState.CONNECTED else ConnectionState.DISCONNECTED
-            isRooted = runCatching { RootHelper.isRooted() }.getOrDefault(false)
+            isRooted = runCatching { RootHelper().isRooted() }.getOrDefault(false)
         }
     }
 
@@ -306,7 +306,7 @@ fun VgiApp() {
                                         activeProvider = chosen.first
                                         activeModelId = chosen.second
                                         runCatching {
-                                            aiRouter.generate(prompt = text)
+                                            aiRouter.generate(prompt = text).toString()
                                         }.getOrElse { "Error from ${chosen.first.displayName} (${chosen.second}): ${it.localizedMessage}" }
                                     }
                                     messages = messages + ChatMessage(
