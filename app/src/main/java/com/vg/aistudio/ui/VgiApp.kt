@@ -1,5 +1,21 @@
 package com.vg.aistudio.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -63,6 +79,7 @@ fun VgiApp() {
     var workflowRuns by remember { mutableStateOf<List<GitHubWorkflowRun>>(emptyList()) }
     var gitStatusMessage by remember { mutableStateOf("") }
     var settingsTick by remember { mutableIntStateOf(0) }
+    var themeMode by remember { mutableStateOf(AppThemeMode.fromStorage(secureStore.getAppTheme())) }
 
     val voiceStatus by (voiceManager?.state?.collectAsState() ?: remember { mutableStateOf(com.vg.aistudio.service.VoiceStatus()) })
     val partialTranscript by (voiceManager?.partialTranscripts?.collectAsState(initial = "") ?: remember { mutableStateOf("") })
@@ -135,16 +152,63 @@ fun VgiApp() {
         onDispose { voiceManager?.shutdown() }
     }
 
-    Scaffold(
+    VGAIStudioTheme(themeMode = themeMode) {
+        val glass = LocalLiquidGlass.current
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(glass.bgTop, glass.bgMid, glass.bgBottom)
+                    )
+                )
+        ) {
+        Scaffold(
+            containerColor = Color.Transparent,
         topBar = {
-            VgTopStatusBar(
-                aiReady = aiReady,
-                githubReady = !githubUsername.isNullOrBlank(),
-                termuxReady = termuxReady,
-                activeProvider = activeProvider,
-                activeModel = activeModel,
-                thinkingLevel = thinkingLevel
-            )
+            Column {
+                VgTopStatusBar(
+                    aiReady = aiReady,
+                    githubReady = !githubUsername.isNullOrBlank(),
+                    termuxReady = termuxReady,
+                    activeProvider = activeProvider,
+                    activeModel = activeModel,
+                    thinkingLevel = thinkingLevel
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AppThemeMode.entries.forEach { mode ->
+                        val selected = themeMode == mode
+                        val dotColor = when (mode) {
+                            AppThemeMode.PINK -> Color(0xFFFF5FA2)
+                            AppThemeMode.BLACK -> Color(0xFF111827)
+                            AppThemeMode.RED -> Color(0xFFFF2E5B)
+                            AppThemeMode.WHITE -> Color(0xFFF3F4F6)
+                        }
+                        FilterChip(
+                            selected = selected,
+                            onClick = {
+                                themeMode = mode
+                                secureStore.saveAppTheme(mode.storageValue)
+                            },
+                            label = { Text(mode.displayName) },
+                            leadingIcon = {
+                                Box(
+                                    modifier = Modifier
+                                        .size(10.dp)
+                                        .clip(CircleShape)
+                                        .background(dotColor)
+                                )
+                            }
+                        )
+                    }
+                }
+            }
         },
         bottomBar = {
             NavigationBar {
@@ -367,6 +431,8 @@ fun VgiApp() {
                     }
                 )
             }
+        }
+    }
         }
     }
 }

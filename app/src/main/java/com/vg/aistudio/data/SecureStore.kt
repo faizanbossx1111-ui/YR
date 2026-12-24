@@ -43,7 +43,8 @@ class SecureStore(context: Context) {
         TTS_LANGUAGE("ttsLanguage"),
         TTS_VOICE_NAME("ttsVoiceName"),
         TTS_PITCH("ttsPitch"),
-        TTS_RATE("ttsRate")
+        TTS_RATE("ttsRate"),
+        APP_THEME("appTheme")
     }
 
     private fun createPreferences(): SharedPreferences {
@@ -157,7 +158,7 @@ class SecureStore(context: Context) {
     fun getActiveProvider(): String = string(Key.ACTIVE_PROVIDER, DEFAULT_PROVIDER)
 
     fun saveActiveGeminiModel(value: String?) = putString(Key.ACTIVE_GEMINI_MODEL, value)
-    fun getActiveGeminiModel(): String = string(Key.ACTIVE_GEMINI_MODEL, DEFAULT_GEMINI_MODEL)
+    fun getActiveGeminiModel(): String { val m = string(Key.ACTIVE_GEMINI_MODEL, DEFAULT_GEMINI_MODEL); return if (m == "gemini-3.1-pro-preview") DEFAULT_GEMINI_MODEL else m }
 
     fun saveActiveClaudeModel(value: String?) = putString(Key.ACTIVE_CLAUDE_MODEL, value)
     fun getActiveClaudeModel(): String = string(Key.ACTIVE_CLAUDE_MODEL, DEFAULT_CLAUDE_MODEL)
@@ -211,6 +212,9 @@ class SecureStore(context: Context) {
 
     fun saveTtsRate(value: Float) = putFloat(Key.TTS_RATE, value)
     fun getTtsRate(): Float = float(Key.TTS_RATE, DEFAULT_TTS_RATE)
+
+    fun saveAppTheme(value: String) = putString(Key.APP_THEME, value)
+    fun getAppTheme(): String = string(Key.APP_THEME, "pink")
 
     companion object {
         private const val PREFERENCES_FILE = "vg_ai_studio_secure_preferences"
