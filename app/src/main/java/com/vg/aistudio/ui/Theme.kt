@@ -1,5 +1,6 @@
 package com.vg.aistudio.ui
 
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,22 +12,30 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 enum class AppThemeMode(val storageValue: String, val displayName: String) {
-    PINK("pink", "Pink Theme"),
-    BLACK("black", "Black Theme"),
-    RED("red", "Red Theme"),
-    WHITE("white", "White Theme");
+    PINK("pink", "Pink"),
+    BLACK("black", "Black"),
+    RED("red", "Red"),
+    WHITE("white", "White");
 
     companion object {
         fun fromStorage(value: String?): AppThemeMode =
             entries.firstOrNull { it.storageValue.equals(value, ignoreCase = true) } ?: PINK
     }
+}
+
+enum class ConnectionState {
+    CONNECTED,
+    DISCONNECTED,
+    CHECKING
 }
 
 @Immutable
@@ -36,6 +45,8 @@ data class LiquidGlassPalette(
     val bgTop: Color,
     val bgMid: Color,
     val bgBottom: Color,
+    val orbOne: Color,
+    val orbTwo: Color,
     val glassSurface: Color,
     val glassSurfaceStrong: Color,
     val glassBorder: Color,
@@ -44,86 +55,107 @@ data class LiquidGlassPalette(
     val textPrimary: Color,
     val textSecondary: Color,
     val bubbleUser: Color,
-    val bubbleAi: Color
+    val bubbleAi: Color,
+    val statusGreen: Color = Color(0xFF10B981),
+    val statusRed: Color = Color(0xFFEF4444),
+    val statusYellow: Color = Color(0xFFF59E0B)
 )
 
 private fun paletteFor(mode: AppThemeMode): LiquidGlassPalette = when (mode) {
     AppThemeMode.PINK -> LiquidGlassPalette(
         mode = mode,
         isLight = true,
-        bgTop = Color(0xFFFFEEF6),
-        bgMid = Color(0xFFF6E7FF),
-        bgBottom = Color(0xFFE7F7FF),
-        glassSurface = Color(0xB8FFFFFF),
-        glassSurfaceStrong = Color(0xD8FFFFFF),
-        glassBorder = Color(0xCCFF8EC7),
-        glowPrimary = Color(0xFFFF5FA2),
-        glowSecondary = Color(0xFF00D4FF),
-        textPrimary = Color(0xFF1D1B22),
-        textSecondary = Color(0xFF5D5668),
-        bubbleUser = Color(0xCCFFE0EE),
+        bgTop = Color(0xFFFFD6EC),
+        bgMid = Color(0xFFE6C8FF),
+        bgBottom = Color(0xFF9ACBFF),
+        orbOne = Color(0x55FF4FA3),
+        orbTwo = Color(0x557B2FF7),
+        glassSurface = Color(0x99FFFFFF),
+        glassSurfaceStrong = Color(0xCCFFFFFF),
+        glassBorder = Color(0xEEFFFFFF),
+        glowPrimary = Color(0xFFEC2F96),
+        glowSecondary = Color(0xFF7B2FF7),
+        textPrimary = Color(0xFF1A1426),
+        textSecondary = Color(0xFF53486B),
+        bubbleUser = Color(0xBBFFE0F2),
         bubbleAi = Color(0xCCFFFFFF)
     )
     AppThemeMode.BLACK -> LiquidGlassPalette(
         mode = mode,
         isLight = false,
-        bgTop = Color(0xFF070A12),
-        bgMid = Color(0xFF0E1422),
-        bgBottom = Color(0xFF0A1924),
-        glassSurface = Color(0x66162033),
-        glassSurfaceStrong = Color(0x991C2840),
-        glassBorder = Color(0x8800E5FF),
+        bgTop = Color(0xFF05070E),
+        bgMid = Color(0xFF0B1222),
+        bgBottom = Color(0xFF061B26),
+        orbOne = Color(0x4400E5FF),
+        orbTwo = Color(0x446366F1),
+        glassSurface = Color(0x66121C30),
+        glassSurfaceStrong = Color(0x991A2842),
+        glassBorder = Color(0xAA00E5FF),
         glowPrimary = Color(0xFF00E5FF),
-        glowSecondary = Color(0xFF9D8CFF),
-        textPrimary = Color(0xFFEBF2FF),
-        textSecondary = Color(0xFF9AA9C2),
-        bubbleUser = Color(0x880C3B4D),
-        bubbleAi = Color(0x77141C2B)
+        glowSecondary = Color(0xFF38BDF8),
+        textPrimary = Color(0xFFF0F6FF),
+        textSecondary = Color(0xFF9AAEC9),
+        bubbleUser = Color(0x990A3B4F),
+        bubbleAi = Color(0x88111A2B)
     )
     AppThemeMode.RED -> LiquidGlassPalette(
         mode = mode,
         isLight = false,
-        bgTop = Color(0xFF14070B),
-        bgMid = Color(0xFF240B14),
-        bgBottom = Color(0xFF190910),
-        glassSurface = Color(0x662B1018),
-        glassSurfaceStrong = Color(0x99381420),
-        glassBorder = Color(0x99FF2E5B),
+        bgTop = Color(0xFF14050B),
+        bgMid = Color(0xFF280915),
+        bgBottom = Color(0xFF19070F),
+        orbOne = Color(0x55FF2E5B),
+        orbTwo = Color(0x44FF8A00),
+        glassSurface = Color(0x662C0F1B),
+        glassSurfaceStrong = Color(0x993D1325),
+        glassBorder = Color(0xAAFF4D79),
         glowPrimary = Color(0xFFFF2E5B),
-        glowSecondary = Color(0xFFFFB74D),
-        textPrimary = Color(0xFFFFEEF2),
-        textSecondary = Color(0xFFD1A4B0),
-        bubbleUser = Color(0x885C1428),
-        bubbleAi = Color(0x7729111A)
+        glowSecondary = Color(0xFFFF8A00),
+        textPrimary = Color(0xFFFFF0F4),
+        textSecondary = Color(0xFFD8A8B6),
+        bubbleUser = Color(0x99611229),
+        bubbleAi = Color(0x88240C16)
     )
     AppThemeMode.WHITE -> LiquidGlassPalette(
         mode = mode,
         isLight = true,
-        bgTop = Color(0xFFF7F9FC),
-        bgMid = Color(0xFFEEF3FA),
-        bgBottom = Color(0xFFE8F1F8),
-        glassSurface = Color(0xCCFFFFFF),
+        bgTop = Color(0xFFF8FAFF),
+        bgMid = Color(0xFFEDF4FF),
+        bgBottom = Color(0xFFE0F2FE),
+        orbOne = Color(0x443B82F6),
+        orbTwo = Color(0x4406B6D4),
+        glassSurface = Color(0xB8FFFFFF),
         glassSurfaceStrong = Color(0xE6FFFFFF),
-        glassBorder = Color(0xCC8CC8FF),
-        glowPrimary = Color(0xFF3B82F6),
-        glowSecondary = Color(0xFF00C2D1),
-        textPrimary = Color(0xFF14181F),
-        textSecondary = Color(0xFF526071),
-        bubbleUser = Color(0xCCE0EEFF),
-        bubbleAi = Color(0xD8FFFFFF)
+        glassBorder = Color(0xEEFFFFFF),
+        glowPrimary = Color(0xFF2563EB),
+        glowSecondary = Color(0xFF06B6D4),
+        textPrimary = Color(0xFF111827),
+        textSecondary = Color(0xFF4B5563),
+        bubbleUser = Color(0xCCDBEAFE),
+        bubbleAi = Color(0xE6FFFFFF)
     )
 }
 
 val LocalLiquidGlass = staticCompositionLocalOf { paletteFor(AppThemeMode.PINK) }
 
-fun Modifier.liquidGlassCard(
+fun Modifier.safeGlassBlur(radius: Dp = 14.dp): Modifier =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) this.blur(radius) else this
+
+fun Modifier.liquidGlassSurface(
     palette: LiquidGlassPalette,
     cornerRadius: Dp = 20.dp,
-    strong: Boolean = false
+    strong: Boolean = false,
+    elevation: Dp = 6.dp
 ): Modifier {
     val shape = RoundedCornerShape(cornerRadius)
     val fill = if (strong) palette.glassSurfaceStrong else palette.glassSurface
     return this
+        .shadow(
+            elevation = elevation,
+            shape = shape,
+            ambientColor = palette.glowPrimary.copy(alpha = 0.22f),
+            spotColor = palette.glowSecondary.copy(alpha = 0.28f)
+        )
         .clip(shape)
         .background(fill, shape)
         .border(
@@ -131,8 +163,8 @@ fun Modifier.liquidGlassCard(
             brush = Brush.linearGradient(
                 listOf(
                     palette.glassBorder,
-                    palette.glowSecondary.copy(alpha = 0.55f),
-                    palette.glassBorder.copy(alpha = 0.45f)
+                    palette.glowPrimary.copy(alpha = 0.40f),
+                    palette.glowSecondary.copy(alpha = 0.50f)
                 )
             ),
             shape = shape
@@ -161,7 +193,7 @@ fun VGAIStudioTheme(
     } else {
         darkColorScheme(
             primary = palette.glowPrimary,
-            onPrimary = Color(0xFF0B0E14),
+            onPrimary = Color(0xFF070A12),
             secondary = palette.glowSecondary,
             background = palette.bgTop,
             onBackground = palette.textPrimary,
