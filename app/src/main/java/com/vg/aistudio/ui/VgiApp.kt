@@ -153,7 +153,7 @@ fun VgiApp() {
             termuxConnState = ConnectionState.CHECKING
             val installed = runCatching { termuxBridge.checkAvailability().toString().contains("true", ignoreCase = true) || termuxBridge.checkAvailability().toString().contains("available", ignoreCase = true) }.getOrDefault(false)
             termuxConnState = if (installed) ConnectionState.CONNECTED else ConnectionState.DISCONNECTED
-            isRooted = runCatching { RootHelper().isRooted() }.getOrDefault(false)
+            isRooted = runCatching { RootHelper(secureStore).isRooted() }.getOrDefault(false)
         }
     }
 
