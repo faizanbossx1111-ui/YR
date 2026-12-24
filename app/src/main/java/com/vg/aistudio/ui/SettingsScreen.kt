@@ -41,7 +41,7 @@ fun SettingsScreen(
     var selectedTheme by remember { mutableStateOf(AppThemeMode.fromStorage(secureStore.getAppTheme())) }
     var geminiKey by remember { mutableStateOf(secureStore.getGeminiApiKey().orEmpty()) }
     var claudeKey by remember { mutableStateOf(secureStore.getClaudeApiKey().orEmpty()) }
-    var deepseekKey by remember { mutableStateOf(secureStore.getDeepSeekApiKey().orEmpty()) }
+    var deepseekKey by remember { mutableStateOf(secureStore.getDeepseekApiKey().orEmpty()) }
     var githubToken by remember { mutableStateOf(secureStore.getGithubToken().orEmpty()) }
 
     var voiceGender by remember { mutableStateOf(VoiceGender.MALE) }
@@ -168,7 +168,7 @@ fun SettingsScreen(
                     onClick = {
                         secureStore.saveGeminiApiKey(geminiKey.trim().ifBlank { null })
                         secureStore.saveClaudeApiKey(claudeKey.trim().ifBlank { null })
-                        secureStore.saveDeepSeekApiKey(deepseekKey.trim().ifBlank { null })
+                        secureStore.saveDeepseekApiKey(deepseekKey.trim().ifBlank { null })
                         onSettingsChanged()
                     },
                     modifier = Modifier.fillMaxWidth()

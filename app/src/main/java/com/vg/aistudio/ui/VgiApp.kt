@@ -43,7 +43,7 @@ fun VgiApp() {
     val termuxBridge = remember { TermuxBridge(context) }
     val githubClient = remember { GitHubClient(secureStore) }
     val autoModelManager = remember { AutoModelManager() }
-    val aiRouter = remember { AiRouter(secureStore) }
+    val aiRouter = remember { AiRouter(context) }
     val voiceManager = remember { VoiceManager(context) }
 
     DisposableEffect(Unit) {
@@ -108,7 +108,7 @@ fun VgiApp() {
             val mime = context.contentResolver.getType(uri) ?: "application/octet-stream"
             pendingAttachments = pendingAttachments + AttachmentItem(
                 uri = uri.toString(),
-                name = uri.lastPathSegment ?: "attachment",
+                displayName = uri.lastPathSegment ?: "attachment",
                 mimeType = mime,
                 sizeBytes = null
             )
@@ -122,7 +122,7 @@ fun VgiApp() {
             val keys = mapOf(
                 AiProviderType.GEMINI to secureStore.getGeminiApiKey().orEmpty(),
                 AiProviderType.CLAUDE to secureStore.getClaudeApiKey().orEmpty(),
-                AiProviderType.DEEPSEEK to secureStore.getDeepSeekApiKey().orEmpty()
+                AiProviderType.DEEPSEEK to secureStore.getDeepseekApiKey().orEmpty()
             )
             val preferred = mapOf(
                 AiProviderType.GEMINI to secureStore.getActiveGeminiModel(),
@@ -151,9 +151,9 @@ fun VgiApp() {
     fun refreshTermuxAndRoot() {
         scope.launch {
             termuxConnState = ConnectionState.CHECKING
-            val installed = runCatching { termuxBridge.isTermuxInstalled() }.getOrDefault(false)
+            val installed = runCatching { termuxBridge.checkAvailability().isInstalled }.getOrDefault(false)
             termuxConnState = if (installed) ConnectionState.CONNECTED else ConnectionState.DISCONNECTED
-            isRooted = runCatching { RootHelper.isRootAvailable() }.getOrDefault(false)
+            isRooted = runCatching { RootHelper.isRooted() }.getOrDefault(false)
         }
     }
 
@@ -306,7 +306,7 @@ fun VgiApp() {
                                         activeProvider = chosen.first
                                         activeModelId = chosen.second
                                         runCatching {
-                                            aiRouter.sendPrompt(text)
+                                            aiRouter.generate(prompt = text)
                                         }.getOrElse { "Error from ${chosen.first.displayName} (${chosen.second}): ${it.localizedMessage}" }
                                     }
                                     messages = messages + ChatMessage(
