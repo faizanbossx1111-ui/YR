@@ -76,7 +76,7 @@ class CommandSafety(private val secureStore: SecureStore) {
                 "Blocked: partition-table modification can make device data inaccessible."
             ),
             BlockedPattern(
-                Regex(":\\s*\\(\\s*\\)\\s*\\{\\s*:\\s*\\|\\s*:\\s*&\\s*}\\s*;?\\s*:") ,
+                Regex(":\\s*\\(\\s*\\)\\s*\\{\\s*:\\s*\\|\\s*:\\s*&\\s*\\}\\s*;?\\s*:") ,
                 "Blocked: this is a shell fork bomb that can make the device unusable."
             ),
             BlockedPattern(
