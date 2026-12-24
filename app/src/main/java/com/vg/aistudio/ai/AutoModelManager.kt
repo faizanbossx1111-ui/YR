@@ -10,7 +10,7 @@ class AutoModelManager(
     private val _statuses = MutableStateFlow(
         AiProviderType.entries.associateWith { ProviderHealthStatus(provider = it) }
     )
-    val statuses: StateFlow> = _statuses.asStateFlow()
+    val statuses: StateFlow<Map<AiProviderType, ProviderHealthStatus>> = _statuses.asStateFlow()
 
     suspend fun refreshProvider(
         provider: AiProviderType,
